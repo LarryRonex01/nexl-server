@@ -40,7 +40,7 @@ def activate():
     if key not in KEYS:
         return jsonify({"result": "NAKLI KEY"}), 400
     if otp != KEYS[key].get("otp"):
-    return jsonify({"result": "OTP GALAT - Texas wala nahi hai"}), 400
+        return jsonify({"result": "OTP GALAT - Texas wala nahi hai"}), 400
     if KEYS[key]["locked_to"] and KEYS[key]["locked_to"] != robot_id:
         return jsonify({"result": "YE KEY DUSRE ROBOT KI HAI - LOCKED"}), 400
 
