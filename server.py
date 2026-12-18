@@ -19,14 +19,16 @@ def make_key():
         g = ''.join(secrets.choice(chars) for _ in range(5))
         groups.append(g)
     key = f"{slot}-" + "-".join(groups)
+    otp = ''.join(secrets.choice("0123456789") for _ in range(6))
     KEYS[key] = {
         "client": "TEXAS",
         "slot": slot,
+        "otp": otp,
         "expiry": (datetime.now() + timedelta(days=365)).isoformat(),
         "locked_to": None,
         "status": "READY"
     }
-    return jsonify({"key": key, "expiry_days": 365, "slot": slot})
+    return jsonify({"key": key, "otp": otp, "expiry_days": 365, "slot": slot})
 # 2. PEHLI ACTIVATION - Fake OTP = 123456
 @app.route('/activate', methods=['POST'])
 def activate():
@@ -37,8 +39,8 @@ def activate():
 
     if key not in KEYS:
         return jsonify({"result": "NAKLI KEY"}), 400
-    if otp != "123456":
-        return jsonify({"result": "OTP GALAT - Texas wala nahi hai"}), 400
+    if otp != KEYS[key].get("otp"):
+    return jsonify({"result": "OTP GALAT - Texas wala nahi hai"}), 400
     if KEYS[key]["locked_to"] and KEYS[key]["locked_to"] != robot_id:
         return jsonify({"result": "YE KEY DUSRE ROBOT KI HAI - LOCKED"}), 400
 
