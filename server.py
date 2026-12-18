@@ -1,17 +1,60 @@
+# app.py - STEP 1 ONLY - Test Version
 from flask import Flask, request, jsonify
-from aegis_key import check_key
-import os
+import secrets, os
+from datetime import datetime, timedelta
+
 app = Flask(__name__)
-@app.route('/', methods=['GET'])
-def home():
-    return jsonify({"status": "NEXL Server Online"})
+
+# Transplant Database - I will do the original dub later.
+KEYS = {}
+
+# 1. MAKE KEY - Teri permission se
+@app.route('/make_key', methods=['POST'])
+def make_key():
+    # Texas client ke naam pe
+    key = "AEGIS-" + secrets.token_hex(4).upper()
+    KEYS[key] = {
+        "client": "TEXAS",
+        "slot": "AEGIS",
+        "expiry": (datetime.now() + timedelta(days=365)).isoformat(),
+        "locked_to": None,
+        "status": "READY"
+    }
+    return jsonify({"key": key, "expiry_days": 365, "slot": "AEGIS"})
+
+# 2. PEHLI ACTIVATION - Fake OTP = 123456
+@app.route('/activate', methods=['POST'])
+def activate():
+    data = request.json
+    key = data.get("key")
+    otp = data.get("otp")
+    robot_id = data.get("robot_id") # Fake TPM ID
+
+    if key not in KEYS:
+        return jsonify({"result": "NAKLI KEY"}), 400
+    if otp != "123456":
+        return jsonify({"result": "OTP GALAT - Texas wala nahi hai"}), 400
+    if KEYS[key]["locked_to"] and KEYS[key]["locked_to"] != robot_id:
+        return jsonify({"result": "YE KEY DUSRE ROBOT KI HAI - LOCKED"}), 400
+
+    KEYS[key]["locked_to"] = robot_id
+    KEYS[key]["status"] = "ACTIVE"
+    return jsonify({"result": "ASLI HAI - ACTIVATED", "expiry": KEYS[key]["expiry"]})
+
+# 3. HAR BAAR CHECK - Fake Challenge
 @app.route('/check', methods=['POST'])
 def check():
-    key = request.get_json().get('key', '')
-    r = check_key(key)
-    if r.get('valid'):
-        return jsonify({"status": "VALID", "slot": r['slot'], "days_left": r['days_left']})
-    return jsonify({"status": "INVALID", "reason": "Fake Key"}), 403
-if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5000))
+    data = request.json
+    key = data.get("key")
+    robot_id = data.get("robot_id")
+    if key not in KEYS or KEYS[key]["locked_to"] != robot_id:
+        return jsonify({"result": "BLOCK - CHORI WALI KEY"})
+    return jsonify({"result": "OK - ASLI ROBOT", "days_left": 365})
+
+@app.route('/')
+def home():
+    return jsonify({"status": "NEXL Server Online - STEP 1"})
+
+if __name__ == '__main__': 
+    port = int(os.environ.get("PORT", 10000))
     app.run(host='0.0.0.0', port=port)
