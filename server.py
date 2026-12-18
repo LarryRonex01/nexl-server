@@ -11,17 +11,22 @@ KEYS = {}
 # 1. MAKE KEY - Teri permission se
 @app.route('/make_key', methods=['POST'])
 def make_key():
-    # Texas client ke naam pe
-    key = "AEGIS-" + secrets.token_hex(4).upper()
+    data = request.json or {}
+    slot = data.get("slot", "AEGIS").upper()
+    chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    groups = []
+    for i in range(4):
+        g = ''.join(secrets.choice(chars) for _ in range(5))
+        groups.append(g)
+    key = f"{slot}-" + "-".join(groups)
     KEYS[key] = {
         "client": "TEXAS",
-        "slot": "AEGIS",
+        "slot": slot,
         "expiry": (datetime.now() + timedelta(days=365)).isoformat(),
         "locked_to": None,
         "status": "READY"
     }
-    return jsonify({"key": key, "expiry_days": 365, "slot": "AEGIS"})
-
+    return jsonify({"key": key, "expiry_days": 365, "slot": slot})
 # 2. PEHLI ACTIVATION - Fake OTP = 123456
 @app.route('/activate', methods=['POST'])
 def activate():
