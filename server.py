@@ -41,7 +41,7 @@ def make_key():
         "locked_to": None,
         "status": "READY"
     }
-        save_keys()
+    save_keys()
     return jsonify({"key": key, "otp": otp, "expiry_days": 365, "slot": slot})
 # 2. PEHLI ACTIVATION - Fake OTP = 123456
 @app.route('/activate', methods=['POST'])
