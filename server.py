@@ -25,12 +25,24 @@ load_keys()
 def make_key():
     data = request.json or {}
     slot = data.get("slot", "AEGIS").upper()
+    import random
     chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    
+    # Make 4 groups
     groups = []
     for i in range(4):
         g = ''.join(secrets.choice(chars) for _ in range(5))
         groups.append(g)
-    key = f"{slot}-" + "-".join(groups)
+    
+    # If it's a NORMAL key, put AEGIS at a random position
+    if slot == "AEGIS":
+        pos = random.randint(0, 3)
+        groups[pos] = "AEGIS"
+        key = "-".join(groups)
+    else:
+        # For FOUNDER or other slots, keep old style
+        key = f"{slot}-" + "-".join(groups)
+
     otp = ''.join(secrets.choice("0123456789") for _ in range(6))
     KEYS[key] = {
         "client": "VAYU-USER",
