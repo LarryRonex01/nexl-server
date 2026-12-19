@@ -30,13 +30,13 @@ def make_key():
     
     # Make 4 groups
     groups = []
-    for i in range(4):
+    for i in range(5):
         g = ''.join(secrets.choice(chars) for _ in range(5))
         groups.append(g)
     
     # If it's a NORMAL key, put AEGIS at a random position
     if slot == "AEGIS":
-        pos = random.randint(0, 3)
+        pos = random.randint(0, 4)
         groups[pos] = "AEGIS"
         key = "-".join(groups)
     else:
