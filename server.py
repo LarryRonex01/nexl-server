@@ -1,12 +1,25 @@
 # app.py - STEP 1 ONLY - Test Version
 from flask import Flask, request, jsonify
-import secrets, os
+import secrets, os, json
 from datetime import datetime, timedelta
 
 app = Flask(__name__)
 
 # Transplant Database - I will do the original dub later.
 KEYS = {}
+def save_keys():
+    with open("keys.json", "w") as f:
+        json.dump(KEYS, f)
+
+def load_keys():
+    global KEYS
+    try:
+        with open("keys.json", "r") as f:
+            KEYS = json.load(f)
+    except:
+        KEYS = {}
+
+load_keys()
 
 # 1. MAKE KEY - Teri permission se
 @app.route('/make_key', methods=['POST'])
@@ -28,6 +41,7 @@ def make_key():
         "locked_to": None,
         "status": "READY"
     }
+        save_keys()
     return jsonify({"key": key, "otp": otp, "expiry_days": 365, "slot": slot})
 # 2. PEHLI ACTIVATION - Fake OTP = 123456
 @app.route('/activate', methods=['POST'])
@@ -46,6 +60,7 @@ def activate():
 
     KEYS[key]["locked_to"] = robot_id
     KEYS[key]["status"] = "ACTIVE"
+    save_keys()
     return jsonify({"result": "ASLI HAI - ACTIVATED", "expiry": KEYS[key]["expiry"]})
 
 # 3. HAR BAAR CHECK - Fake Challenge
